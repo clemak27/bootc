@@ -60,7 +60,8 @@
     },
     {
       "matchDepNames": [
-        "Homebrew/brew"
+        "Homebrew/brew",
+        "jdx/mise-action"
       ],
       "matchUpdateTypes": [
         "minor",
