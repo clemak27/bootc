@@ -48,6 +48,16 @@
     },
     {
       "matchPackageNames": [
+        "jdx/mise-action"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "matchPackageNames": [
         "quay.io/fedora/fedora-kinoite",
         "quay.io/fedora-ostree-desktops/base-atomic"
       ],
@@ -60,8 +70,7 @@
     },
     {
       "matchDepNames": [
-        "Homebrew/brew",
-        "jdx/mise-action"
+        "Homebrew/brew"
       ],
       "matchUpdateTypes": [
         "minor",
