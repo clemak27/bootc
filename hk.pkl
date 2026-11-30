@@ -1,0 +1,15 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+local linters = new Mapping<String, Step> {
+    ["jactionlint"] = Builtins.jactionlint
+    ["shellcheck"] = Builtins.shellcheck
+    ["yamllint"] = Builtins.yamllint
+}
+
+hooks {
+    ["pre-commit"] {
+        stash = "git"
+        steps = linters
+    }
+}
