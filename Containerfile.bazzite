@@ -1,8 +1,3 @@
-FROM scratch AS ctx
-COPY /system /sys_files
-COPY /build /
-COPY cosign.pub /cosign.pub
-
 FROM ghcr.io/ublue-os/bazzite-deck:stable
 
 ARG IMAGE_NAME="bazzite"
@@ -10,12 +5,30 @@ ARG IMAGE_VENDOR="clemak27"
 
 RUN mkdir -p /var/lib/alternatives
 
-RUN --mount=type=bind,from=ctx,src=/,dst=/ctx \
-  --mount=type=cache,target=/var/cache \
+COPY build/00_base.sh /ctx/
+COPY cosign.pub /ctx/
+RUN --mount=type=cache,target=/var/cache \
   --mount=type=cache,target=/var/log \
   --mount=type=tmpfs,target=/tmp \
-  /ctx/00_base.sh && \
-  /ctx/01_bazzite.sh && \
-  /ctx/02_plasma.sh && \
+  /ctx/00_base.sh
+
+COPY build/01_bazzite.sh /ctx/
+COPY system /ctx/sys_files
+RUN --mount=type=cache,target=/var/cache \
+  --mount=type=cache,target=/var/log \
+  --mount=type=tmpfs,target=/tmp \
+  /ctx/01_bazzite.sh
+
+COPY build/02_plasma.sh /ctx/
+RUN --mount=type=cache,target=/var/cache \
+  --mount=type=cache,target=/var/log \
+  --mount=type=tmpfs,target=/tmp \
+  /ctx/02_plasma.sh
+
+COPY build/99_cleanup.sh /ctx/
+RUN --mount=type=cache,target=/var/cache \
+  --mount=type=cache,target=/var/log \
+  --mount=type=tmpfs,target=/tmp \
   /ctx/99_cleanup.sh && \
+  rm -rf /ctx && \
   bootc container lint
