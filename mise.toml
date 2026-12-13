@@ -48,8 +48,7 @@ arg "<image>" help="image" {
 run = """
 image=${REGISTRY}/${usage_image}:${IMAGE_TAG}
 mkdir -p ./output
-podman save --format oci-archive --output image.tar $image
-sudo podman load --input image.tar
+podman save --format oci-archive "$image" | sudo podman load
 sudo podman run \
     --rm \
     -it \
@@ -65,7 +64,13 @@ sudo podman run \
     --rootfs btrfs \
     $image
 sudo chown ${USER}:users -R ./output
-qemu-kvm -cpu host -m 8G -device virtio-vga-gl -display gtk,gl=on ./output/qcow2/disk.qcow2
+rm -f ./output/qcow2/overlay.qcow2
+qemu-img create -f qcow2 -B qcow2 -b "$(pwd)/output/qcow2/disk.qcow2" ./output/qcow2/overlay.qcow2
+qemu-kvm -enable-kvm -cpu host -smp "$(nproc)" -m "${VM_MEM:-8G}" \
+    -drive file=./output/qcow2/overlay.qcow2,if=virtio,format=qcow2 \
+    -netdev user,id=n0,hostfwd=tcp::2222-:22 -device virtio-net-pci,netdev=n0 \
+    -device intel-hda -device hda-duplex \
+    -device virtio-vga-gl -display gtk,gl=on
 """
 
 [tasks.build-iso]
@@ -79,8 +84,7 @@ arg "<image>" help="image" {
 run = """
 image=${REGISTRY}/${usage_image}:${IMAGE_TAG}
 mkdir -p ./output
-podman save --format oci-archive --output image.tar $image
-sudo podman load --input image.tar
+podman save --format oci-archive "$image" | sudo podman load
 sudo podman run \
     --rm \
     -it \
