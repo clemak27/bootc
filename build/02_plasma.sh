@@ -8,33 +8,54 @@ dnf -y install git cmake extra-cmake-modules gettext
 
 dnf -y copr enable scottames/ghostty
 dnf -y copr enable infinality/kwin-effects-better-blur-dx
-dnf config-manager addrepo --from-repofile="https://download.opensuse.org/repositories/home:paulmcauley/Fedora_$(rpm -E %fedora)/home:paulmcauley.repo"
 
 dnf -y install \
   adw-gtk3-theme \
   ghostty \
-  klassy \
   kwin-effects-better-blur-dx \
   papirus-icon-theme \
+  python3 \
   xdg-native-messaging-proxy
 
 dnf -y remove \
   konsole
 
-rm -f /etc/yum.repos.d/home:paulmcauley.repo
 dnf -y copr disable infinality/kwin-effects-better-blur-dx
 dnf -y copr disable scottames/ghostty
 
-## plasmoids
-
-# renovate: datasource=github-tags depName=peterfajdiga/karousel versioning=loose
-karousel_version=0.17
+# renovate: datasource=github-tags depName=SeniorMatt/kiri versioning=loose
+kiri_version=1.5
 
 cd /tmp
-curl -fL -o /tmp/karousel.tar.gz https://github.com/peterfajdiga/karousel/releases/download/v"$karousel_version/karousel_${karousel_version/"."/"_"}".tar.gz
-tar xzf /tmp/karousel.tar.gz
-mkdir -p "/usr/share/kwin/scripts/karousel"
-mv /tmp/karousel/* "/usr/share/kwin/scripts/karousel"
+curl -fL -o /tmp/kiri.tar.gz https://github.com/SeniorMatt/kiri/releases/download/v"$kiri_version/kiri_${kiri_version/"."/"_"}".tar.gz
+tar xzf /tmp/kiri.tar.gz
+cd /tmp/kiri_"${kiri_version/"."/"_"}"
+
+dnf -y install \
+  gcc-c++ make \
+  kwin-devel kdecoration-devel kf6-kconfig-devel kf6-kconfigwidgets-devel \
+  kf6-kcmutils-devel kf6-kcoreaddons-devel kf6-kglobalaccel-devel kf6-ki18n-devel \
+  kf6-kxmlgui-devel kf6-kpackage libepoxy-devel libdrm-devel vulkan-headers \
+  qt6-qtbase-devel qt6-qttools-devel
+
+cmake -S effect-cpp -B /tmp/kiri-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build /tmp/kiri-build -j"$(nproc)"
+cmake --install /tmp/kiri-build
+
+mkdir -p /usr/share/kwin/scripts/kiri
+cp -a package/. /usr/share/kwin/scripts/kiri/
+
+install -m 755 kiri-mode /usr/bin/kiri-mode
+install -m 755 niri2kiri.py /usr/bin/niri2kiri
+install -m 644 man/kiri-mode.1 man/niri2kiri.1 /usr/share/man/man1/
+cp -a locale/. /usr/share/locale/
+
+dnf -y remove \
+  kwin-devel kdecoration-devel kf6-kconfig-devel kf6-kconfigwidgets-devel \
+  kf6-kcmutils-devel kf6-kcoreaddons-devel kf6-kglobalaccel-devel kf6-ki18n-devel \
+  kf6-kxmlgui-devel libepoxy-devel libdrm-devel qt6-qtbase-devel qt6-qttools-devel
+
+## plasmoids
 
 # plasma-panel-colorizer
 
@@ -59,15 +80,3 @@ curl -fL -o /tmp/ps.plasmoid https://github.com/luisbocanegra/plasma-panel-space
 unzip /tmp/ps.plasmoid -d /tmp/ps
 mkdir -p "/usr/share/plasma/plasmoids/luisbocanegra.panelspacer.extended"
 mv /tmp/ps/* "/usr/share/plasma/plasmoids/luisbocanegra.panelspacer.extended"
-
-# kwin4_effect_geometry_change
-
-# renovate: datasource=github-tags depName=peterfajdiga/kwin4_effect_geometry_change versioning=loose
-geometry_version=1.5
-geometry_tar=kwin4_effect_geometry_change_1_5.tar.gz
-
-cd /tmp
-curl -fL -o /tmp/kgc.tar.gz https://github.com/peterfajdiga/kwin4_effect_geometry_change/releases/download/v"$geometry_version/$geometry_tar"
-tar xzf /tmp/kgc.tar.gz
-mkdir -p "/usr/share/kwin/effects"
-mv /tmp/kwin4_effect_geometry_change "/usr/share/kwin/effects/kwin4_effect_geometry_change"
