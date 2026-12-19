@@ -17,9 +17,6 @@
       ]
     }
   ],
-  "ignoreDeps": [
-    "jactionlint"
-  ],
   "packageRules": [
     {
       "matchManagers": [
