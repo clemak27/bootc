@@ -13,6 +13,10 @@ systemctl enable --global flatpak-preinstall.service
 
 dnf config-manager setopt fedora-cisco-openh264.enabled=0
 
+# disable unused fedora-multimedia repo
+
+dnf config-manager setopt fedora-multimedia.enabled=0
+
 # add nonfree repos
 
 RELEASE=$(rpm -E %fedora)
