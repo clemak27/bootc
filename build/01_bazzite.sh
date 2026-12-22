@@ -2,6 +2,10 @@
 
 set -ouex pipefail
 
+# copy system files into root
+
+rsync -rvK /ctx/sys_files/etc/rpm-ostreed.conf /etc/rpm-ostreed.conf
+
 # copy systemd-user files
 
 rsync -rvK /ctx/sys_files/usr/lib/systemd/user /usr/lib/systemd
