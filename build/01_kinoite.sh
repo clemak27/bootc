@@ -74,7 +74,7 @@ sed -i 's@/bin/bash@/bin/zsh@g' /etc/default/useradd
 # brew
 
 # renovate: datasource=github-tags depName=Homebrew/brew versioning=loose
-brew_version=7.0.12
+brew_version=7.0.22
 curl -fL -o /usr/share/homebrew.tar.gz https://github.com/Homebrew/brew/archive/refs/tags/"$brew_version".tar.gz
 
 systemctl enable brew-setup.service
@@ -83,7 +83,6 @@ HOMEBREW_CELLAR=/var/home/linuxbrew/.linuxbrew/Cellar
 HOMEBREW_NO_ANALYTICS=1
 HOMEBREW_PREFIX=/var/home/linuxbrew/.linuxbrew
 HOMEBREW_REPOSITORY=/var/home/linuxbrew/.linuxbrew/Homebrew
-PATH="/var/home/linuxbrew/.linuxbrew/bin:$PATH"
 EOF
 
 # nix
