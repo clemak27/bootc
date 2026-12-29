@@ -23,13 +23,12 @@ dnf -y remove \
 dnf -y copr disable infinality/kwin-effects-better-blur-dx
 dnf -y copr disable scottames/ghostty
 
-# renovate: datasource=github-tags depName=SeniorMatt/kiri versioning=loose
-kiri_version=1.5
+# renovate: datasource=github-tags depName=fptbb/kiri-fork versioning=loose
+# kiri_version=1.5
 
 cd /tmp
-curl -fL -o /tmp/kiri.tar.gz https://github.com/SeniorMatt/kiri/releases/download/v"$kiri_version/kiri_${kiri_version/"."/"_"}".tar.gz
-tar xzf /tmp/kiri.tar.gz
-cd /tmp/kiri_"${kiri_version/"."/"_"}"
+git clone https://github.com/fptbb/kiri-fork --revision=157a4c091d51bb5d0301b29c1f0c323933b1cbbc
+cd /tmp/kiri-fork
 
 dnf -y install \
   gcc-c++ make \
