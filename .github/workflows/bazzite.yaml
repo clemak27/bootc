@@ -14,6 +14,7 @@ on:
       - build/02_plasma.sh
       - build/99_cleanup.sh
       - system/**
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
